@@ -48,7 +48,7 @@ class PaymentService {
   async initiatePayment(orderData, userInfo) {
     return new Promise((resolve, reject) => {
       const options = {
-        key: "rzp_test_REO1IR7Mvoyqsi", // Replace with your Razorpay key
+        key: "rzp_test_U2Oy8Bm8ueFdk1", // Replace with your Razorpay key
         amount: orderData.amount,
         currency: orderData.currency,
         name: "Resume Builder Pro",

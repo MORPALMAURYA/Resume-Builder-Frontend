@@ -1,13 +1,14 @@
+
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Mail,
-  Phone,
-  MapPin,
-  Rss,
-  Github,
-  User,
-  Linkedin,
+    Mail,
+    Phone,
+    MapPin,
+    Rss,
+    User,
+    Linkedin,
 } from "lucide-react";
+
 import ContactInfo from "../ResumeSections/ContactInfo";
 import EducationInfo from "../ResumeSections/EducationInfo";
 import { formatYearMonth } from "../../utils/helper";
@@ -17,238 +18,398 @@ import ProjectInfo from "../ResumeSections/ProjectInfo";
 import SkillSection from "../ResumeSections/SkillSection";
 import CertificationInfo from "../ResumeSections/CertificationInfo";
 
-const DEFAULT_THEME = ["#EBFDFF", "#A1F4FD", "#CEFAFE", "#00B8DB", "#4A5565"];
+const DEFAULT_THEME = [
+    "#F1F5F9",
+    "#BAE6FD",
+    "#E0F2FE",
+    "#0284C7",
+    "#334155",
+];
+
+const BASE_WIDTH = 800;
 
 const Title = ({ text, color }) => {
-  return (
-    <div className="relative w-fit mb-2.5">
-      <span
-        className="absolute bottom-0 left-0 w-full h-2"
-        style={{ backgroundColor: color }}
-      ></span>
-      <h2 className={`relative text-sm font-bold`}>{text}</h2>
-    </div>
-  );
+    return (
+        <div className="flex items-center gap-3 mb-4">
+            <div
+                className="w-1 h-5 rounded-full"
+                style={{ backgroundColor: color }}
+            />
+
+            <h2 className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-slate-800">
+                {text}
+            </h2>
+
+            <div className="flex-1 h-px bg-slate-200" />
+        </div>
+    );
 };
 
-const TemplateTwo = ({ resumeData, colorPalette, containerWidth }) => {
-  const themeColors = colorPalette?.length > 0 ? colorPalette : DEFAULT_THEME;
+const TemplateTwo = ({
+                         resumeData,
+                         colorPalette,
+                         containerWidth,
+                     }) => {
+    const themeColors =
+        colorPalette?.length > 0 ? colorPalette : DEFAULT_THEME;
 
-  const resumeRef = useRef(null);
-  const [baseWidth, setBaseWidth] = useState(800); // Default value
-  const [scale, setScale] = useState(1);
+    const resumeRef = useRef(null);
 
-  useEffect(() => {
-    // Calculate the scale factor based on the container width
-    const actualBaseWidth = resumeRef.current.offsetWidth;
-    setBaseWidth(actualBaseWidth); // Get the actual base width
-    setScale(containerWidth / baseWidth);
-  }, [containerWidth]);
+    const [scale, setScale] = useState(1);
+    const [contentHeight, setContentHeight] = useState(0);
 
-  return (
-    <div
-      ref={resumeRef}
-      className="p-3 bg-white"
-      style={{
-        transform: containerWidth > 0 ? `scale(${scale})` : "none",
-        transformOrigin: "top left",
-        width: containerWidth > 0 ? `${baseWidth}px` : "auto", // Keep the original size so scaling works correctly
-        height: "auto",
-      }}
-    >
-      <div className="px-10 pt-10 pb-5">
-        <div className="flex items-start gap-5 mb-5">
-          <div
-            className="w-[140px] h-[140px] max-w-[140px] max-h-[140px] rounded-2xl flex items-center justify-center"
-            style={{ backgroundColor: themeColors[1] }}
-          >
-            {resumeData.profileInfo.profilePreviewUrl ? (
-              <img
-                src={resumeData.profileInfo.profilePreviewUrl}
-                className="w-[140px] h-[140px] rounded-2xl"
-              />
-            ) : (
-              <div
-                className="w-[140px] h-[140px] flex items-center justify-center text-5xl rounded-full"
-                style={{ color: themeColors[4] }}
-              >
-                <User />
-              </div>
-            )}
-          </div>
+    useEffect(() => {
+        const element = resumeRef.current;
 
+        if (!element) return;
 
-            <div>
-              <div className="grid grid-cols-12 gap-2 items-center">
-                <div className="col-span-6">
-                  <h2 className="text-2xl font-bold">
-                    {resumeData.profileInfo.fullName}
-                  </h2>
-                  <p className="text-[15px] font-semibold mb-2">
-                    {resumeData.profileInfo.designation}
-                  </p>
+        const updateDimensions = () => {
+            const nextScale =
+                containerWidth > 0
+                    ? containerWidth / BASE_WIDTH
+                    : 1;
 
-                  <ContactInfo
-                    icon={<MapPin />}
-                    iconBG={themeColors[2]}
-                    value={resumeData.contactInfo.location}
-                  />
-                </div>
+            setScale(nextScale);
+            setContentHeight(element.scrollHeight);
+        };
 
-                <div className="col-span-6 flex flex-col gap-5 mt-2">
-                  <ContactInfo
-                    icon={<Mail />}
-                    iconBG={themeColors[2]}
-                    value={resumeData.contactInfo.email}
-                  />
+        updateDimensions();
 
-                  <ContactInfo
-                    icon={<Phone />}
-                    iconBG={themeColors[2]}
-                    value={resumeData.contactInfo.phone}
-                  />
-                </div>
+        const observer = new ResizeObserver(updateDimensions);
+        observer.observe(element);
 
-                <div className="col-span-6">
-                  {resumeData.contactInfo.linkedin && (
-                    <ContactInfo
-                      icon={<Linkedin />}
-                      iconBG={themeColors[2]}
-                      value={resumeData.contactInfo.linkedin}
-                    />
-                  )}
-                </div>
+        window.addEventListener("resize", updateDimensions);
 
-                <div className="col-span-6">
-                  <ContactInfo
-                    icon={<Rss />}
-                    iconBG={themeColors[2]}
-                    value={resumeData.contactInfo.website}
-                  />
-                </div>
-              </div>
-            </div>
-        </div>
-      </div>
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", updateDimensions);
+        };
+    }, [containerWidth, resumeData]);
 
-      <div className="mx-10 pb-5">
-        <div>
-          <Title text="Professional Summary" color={themeColors[1]} />
-          <p className="text-sm font-medium">
-            {resumeData.profileInfo.summary}
-          </p>
-        </div>
+    const profile = resumeData?.profileInfo || {};
+    const contact = resumeData?.contactInfo || {};
 
-        <div className="mt-4">
-          <Title text="Work Experiance" color={themeColors[1]} />
+    const workExperience = resumeData?.workExperience || [];
+    const projects = resumeData?.projects || [];
+    const education = resumeData?.education || [];
+    const certifications = resumeData?.certifications || [];
+    const skills = resumeData?.skills || [];
+    const languages = resumeData?.languages || [];
+    const interests = resumeData?.interests || [];
 
-          {resumeData.workExperience.map((data, index) => (
-            <WorkExperience
-              key={`work_${index}`}
-              company={data.company}
-              role={data.role}
-              duration={`${formatYearMonth(data.startDate)} - ${formatYearMonth(
-                data.endDate
-              )}`}
-              durationColor={themeColors[4]}
-              description={data.description}
-            />
-          ))}
-        </div>
+    const getDuration = (startDate, endDate) => {
+        return `${formatYearMonth(startDate)} - ${formatYearMonth(
+            endDate
+        )}`;
+    };
 
-        <div className="mt-4">
-          <Title text="Projects" color={themeColors[1]} />
-
-          {resumeData.projects.map((project, index) => (
-            <ProjectInfo
-              key={`project_${index}`}
-              title={project.title}
-              description={project.description}
-              githubLink={project.github}
-              liveDemoUrl={project.liveDemo}
-              bgColor={themeColors[2]}
-            />
-          ))}
-        </div>
-
-        <div className="mt-5">
-          <Title text="Education" color={themeColors[1]} />
-
-          <div className="grid grid-cols-2 gap-3">
-            {resumeData.education.map((data, index) => (
-              <EducationInfo
-                key={`education_${index}`}
-                degree={data.degree}
-                institution={data.institution}
-                duration={`${formatYearMonth(
-                  data.startDate
-                )} - ${formatYearMonth(data.endDate)}`}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-4">
-          <Title text="Certifications" color={themeColors[1]} />
-
-          <div className="grid grid-cols-2 gap-6">
-            {resumeData.certifications.map((data, index) => (
-              <CertificationInfo
-                key={`cert_${index}`}
-                title={data.title}
-                issuer={data.issuer}
-                year={data.year}
-                bgColor={themeColors[2]}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-4">
-          <Title text="Skills" color={themeColors[1]} />
-
-          <SkillSection
-            skills={resumeData.skills}
-            accentColor={themeColors[3]}
-            bgColor={themeColors[2]}
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-10 mt-4">
-          <div className="">
-            <Title text="Languages" color={themeColors[1]} />
-
-            <LanguageSection
-              languages={resumeData.languages}
-              accentColor={themeColors[3]}
-              bgColor={themeColors[2]}
-            />
-          </div>
-
-          {resumeData.interests.length > 0 && resumeData.interests[0] != "" && (
-            <div className="">
-              <Title text="Interests" color={themeColors[1]} />
-
-              <div className="flex items-center flex-wrap gap-3 mt-4">
-                {resumeData.interests.map((interest, index) => {
-                  if (!interest) return null;
-                  return (
+    return (
+        <div
+            className="relative overflow-hidden bg-white"
+            style={{
+                width: containerWidth > 0 ? containerWidth : BASE_WIDTH,
+                height:
+                    contentHeight > 0
+                        ? `${contentHeight * scale}px`
+                        : "auto",
+            }}
+        >
+            <div
+                ref={resumeRef}
+                className="absolute top-0 left-0 w-full bg-white text-slate-800"
+                style={{
+                    width: `${BASE_WIDTH}px`,
+                    transform: `scale(${scale})`,
+                    transformOrigin: "top left",
+                }}
+            >
+                {/* Header */}
+                <header className="px-10 pt-9 pb-7">
                     <div
-                      key={`interest_${index}`}
-                      className="text-[10px] font-medium py-1 px-3 rounded-lg"
-                      style={{ backgroundColor: themeColors[2] }}
-                    >
-                      {interest}
+                        className="h-2 w-full rounded-full mb-8"
+                        style={{ backgroundColor: themeColors[3] }}
+                    />
+
+                    <div className="flex items-center gap-7">
+                        {/* Profile Image */}
+                        <div
+                            className="w-[135px] h-[135px] shrink-0 rounded-2xl p-1.5"
+                            style={{
+                                backgroundColor: themeColors[1],
+                            }}
+                        >
+                            <div className="w-full h-full rounded-xl overflow-hidden bg-white flex items-center justify-center">
+                                {profile.profilePreviewUrl ? (
+                                    <img
+                                        src={profile.profilePreviewUrl}
+                                        alt="Profile"
+                                        className="w-full h-full object-cover rounded-xl"
+                                    />
+                                ) : (
+                                    <User
+                                        size={55}
+                                        style={{ color: themeColors[3] }}
+                                    />
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Profile Information */}
+                        <div className="flex-1 min-w-0">
+                            <p
+                                className="text-[10px] font-bold uppercase tracking-[3px] mb-2"
+                                style={{ color: themeColors[3] }}
+                            >
+                                Professional Profile
+                            </p>
+
+                            <h1 className="text-[29px] leading-tight font-extrabold text-slate-900 break-words">
+                                {profile.fullName}
+                            </h1>
+
+                            <p className="text-[15px] font-semibold text-slate-500 mt-2">
+                                {profile.designation}
+                            </p>
+
+                            {contact.location && (
+                                <div className="mt-4">
+                                    <ContactInfo
+                                        icon={<MapPin size={16} />}
+                                        iconBG={themeColors[2]}
+                                        value={contact.location}
+                                    />
+                                </div>
+                            )}
+                        </div>
                     </div>
-                  );
-                })}
-              </div>
+
+                    {/* Contact Information */}
+                    <div
+                        className="grid grid-cols-2 gap-x-8 gap-y-4 mt-8 p-5 rounded-xl"
+                        style={{
+                            backgroundColor: themeColors[0],
+                        }}
+                    >
+                        {contact.email && (
+                            <ContactInfo
+                                icon={<Mail size={16} />}
+                                iconBG={themeColors[2]}
+                                value={contact.email}
+                            />
+                        )}
+
+                        {contact.phone && (
+                            <ContactInfo
+                                icon={<Phone size={16} />}
+                                iconBG={themeColors[2]}
+                                value={contact.phone}
+                            />
+                        )}
+
+                        {contact.linkedin && (
+                            <ContactInfo
+                                icon={<Linkedin size={16} />}
+                                iconBG={themeColors[2]}
+                                value={contact.linkedin}
+                            />
+                        )}
+
+                        {contact.website && (
+                            <ContactInfo
+                                icon={<Rss size={16} />}
+                                iconBG={themeColors[2]}
+                                value={contact.website}
+                            />
+                        )}
+                    </div>
+                </header>
+
+                {/* Main Content */}
+                <main className="px-10 pb-10">
+                    {/* Professional Summary */}
+                    {profile.summary && (
+                        <section className="mb-7">
+                            <Title
+                                text="Professional Summary"
+                                color={themeColors[3]}
+                            />
+
+                            <p className="text-[12px] leading-[1.9] font-medium text-slate-600 whitespace-pre-line">
+                                {profile.summary}
+                            </p>
+                        </section>
+                    )}
+
+                    {/* Work Experience */}
+                    {workExperience.length > 0 && (
+                        <section className="mb-7">
+                            <Title
+                                text="Work Experience"
+                                color={themeColors[3]}
+                            />
+
+                            <div className="flex flex-col gap-5">
+                                {workExperience.map((data, index) => (
+                                    <WorkExperience
+                                        key={`work_${index}`}
+                                        company={data.company}
+                                        role={data.role}
+                                        duration={getDuration(
+                                            data.startDate,
+                                            data.endDate
+                                        )}
+                                        durationColor={themeColors[4]}
+                                        description={data.description}
+                                    />
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
+                    {/* Projects */}
+                    {projects.length > 0 && (
+                        <section className="mb-7">
+                            <Title
+                                text="Projects"
+                                color={themeColors[3]}
+                            />
+
+                            <div className="flex flex-col gap-4">
+                                {projects.map((project, index) => (
+                                    <ProjectInfo
+                                        key={`project_${index}`}
+                                        title={project.title}
+                                        description={project.description}
+                                        githubLink={project.github}
+                                        liveDemoUrl={project.liveDemo}
+                                        bgColor={themeColors[2]}
+                                    />
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
+                    {/* Education */}
+                    {education.length > 0 && (
+                        <section className="mb-7">
+                            <Title
+                                text="Education"
+                                color={themeColors[3]}
+                            />
+
+                            <div className="grid grid-cols-2 gap-4">
+                                {education.map((data, index) => (
+                                    <EducationInfo
+                                        key={`education_${index}`}
+                                        degree={data.degree}
+                                        institution={data.institution}
+                                        duration={getDuration(
+                                            data.startDate,
+                                            data.endDate
+                                        )}
+                                    />
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
+                    {/* Certifications */}
+                    {certifications.length > 0 && (
+                        <section className="mb-7">
+                            <Title
+                                text="Certifications"
+                                color={themeColors[3]}
+                            />
+
+                            <div className="grid grid-cols-2 gap-4">
+                                {certifications.map((data, index) => (
+                                    <CertificationInfo
+                                        key={`cert_${index}`}
+                                        title={data.title}
+                                        issuer={data.issuer}
+                                        year={data.year}
+                                        bgColor={themeColors[2]}
+                                    />
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
+                    {/* Skills */}
+                    {skills.length > 0 && (
+                        <section className="mb-7">
+                            <Title
+                                text="Technical Skills"
+                                color={themeColors[3]}
+                            />
+
+                            <SkillSection
+                                skills={skills}
+                                accentColor={themeColors[3]}
+                                bgColor={themeColors[2]}
+                            />
+                        </section>
+                    )}
+
+                    {/* Languages and Interests */}
+                    {(languages.length > 0 ||
+                        interests.some((interest) => interest)) && (
+                        <section className="grid grid-cols-2 gap-8 mt-8">
+                            {/* Languages */}
+                            {languages.length > 0 && (
+                                <div>
+                                    <Title
+                                        text="Languages"
+                                        color={themeColors[3]}
+                                    />
+
+                                    <LanguageSection
+                                        languages={languages}
+                                        accentColor={themeColors[3]}
+                                        bgColor={themeColors[2]}
+                                    />
+                                </div>
+                            )}
+
+                            {/* Interests */}
+                            {interests.some((interest) => interest) && (
+                                <div>
+                                    <Title
+                                        text="Interests"
+                                        color={themeColors[3]}
+                                    />
+
+                                    <div className="flex flex-wrap gap-2 mt-4">
+                                        {interests.map((interest, index) => {
+                                            if (!interest) return null;
+
+                                            return (
+                                                <div
+                                                    key={`interest_${index}`}
+                                                    className="text-[10px] font-semibold px-3 py-2 rounded-lg text-slate-700"
+                                                    style={{
+                                                        backgroundColor: themeColors[2],
+                                                    }}
+                                                >
+                                                    {interest}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+                        </section>
+                    )}
+                </main>
+
+                {/* Footer Accent */}
+                <div
+                    className="h-2 w-full"
+                    style={{ backgroundColor: themeColors[3] }}
+                />
             </div>
-          )}
         </div>
-      </div>
-    </div>
-  );
+    );
 };
 
 export default TemplateTwo;
